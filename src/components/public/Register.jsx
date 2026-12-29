@@ -4,7 +4,7 @@ import '../../assets/css/soft-ui-dashboard.css?v=1.0.3'
 import backgroundImage from '../../assets/img/curved-images/curved12.jpg'
 import * as React from 'react';
 import {useState} from 'react';
-import {Link, useNavigate} from "react-router-dom";
+import {Link, useNavigate} from "react-router";
 import {CircularProgress} from "@mui/material";
 import Snackbar from '@mui/material/Snackbar';
 import axios from "axios";
@@ -34,7 +34,7 @@ export const Register = () => {
     const validate = () => {
         let tempErrors = {};
         tempErrors.userName = userDetails.userName.length > 3 ? "" : "Username must be at least 4 characters long.";
-        tempErrors.userEmail = /^[\w]+@([\w-]+\.)+[\w-]{2,4}$/.test(userDetails.userEmail) ? "" : "Email is not valid.";
+        tempErrors.userEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(userDetails.userEmail) ? "" : "Email is not valid.";
         tempErrors.userPassword = userDetails.userPassword.length > 5 ? "" : "Password must be at least 6 characters long.";
         tempErrors.confirmPassword = userDetails.userPassword === confirmPassword ? "" : "Passwords do not match.";
         setError({...tempErrors});
@@ -94,7 +94,7 @@ export const Register = () => {
                                         {errors.form && <div className="alert alert-danger" role="alert">{errors.form}</div>}
 
                                         <div className="card-body">
-                                            <form>
+                                            <form onSubmit={handleRegisterSubmit} noValidate>
                                             <div className="row">
     <div className="col-12 mb-3">
         <input onChange={e => handleUserDetails(e)}
@@ -139,7 +139,7 @@ export const Register = () => {
     </div>
 </div>
                                                 <div className="text-center">
-                                                    <button onClick={(e) => handleRegisterSubmit(e)} type="button"
+                                                    <button type="submit"
                                                             className="btn bg-gradient-dark w-100 my-4 mb-2">
                                                         {isLoading ? <CircularProgress/> : <b>Sign Up</b>}
                                                     </button>

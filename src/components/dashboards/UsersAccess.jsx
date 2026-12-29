@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import axios from "axios";
 import {
   CircularProgress,
@@ -21,6 +21,7 @@ import {
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { DashboardAPIs } from "../../const/APIs";
+import { BASE_URL } from "../../const/const";
 import { DashboardNavbar } from "../navbar/DashboardNavbar";
 
 export default function UsersAccess() {
@@ -120,7 +121,7 @@ export default function UsersAccess() {
       console.log("Access level changed successfully:", response.data);
 
       const updatedMembers = members.map((m) => {
-        if (m.id === member.id) {
+        if (m.userId === member.userId) {
           return { ...m, accessLevel: newAccessLevel };
         }
         return m;
@@ -129,10 +130,9 @@ export default function UsersAccess() {
       setMembers(updatedMembers);
       fetchMembers();
     } catch (error) {
-      console.error(
-        "Error changing access level:",
-        error.response ? error.response.data : error
-      );
+      console.error("Error changing access level:", error);
+      setError("You are not allowed to change this access level");
+      setOpenSnackbar(true);
     }
   };
 
@@ -176,7 +176,7 @@ export default function UsersAccess() {
         headers: { Authorization: `Bearer ${jwtToken}` },
       });
       console.log("Member removed successfully", result.data);
-      const updatedMembers = members.filter((m) => m.id !== member.id);
+      const updatedMembers = members.filter((m) => m.userId !== member.userId);
       setMembers(updatedMembers);
       setError("Member removed successfully");
       setOpenSnackbar(true);
@@ -196,7 +196,7 @@ export default function UsersAccess() {
       return;
     }
 
-    const changeRoleUrl = `https://budget-planner-backend-c5122df5a273.herokuapp.com/api/v1/users/${member.userId}/dashboards/${dashboardId}/assign-role`;
+    const changeRoleUrl = `${BASE_URL}/v1/users/${member.userId}/dashboards/${dashboardId}/assign-role`;
 
     console.log("Attempting to change role to:", newRole);
     console.log("Sending to URL:", changeRoleUrl);
@@ -225,10 +225,9 @@ export default function UsersAccess() {
       setMembers(updatedMembers);
       fetchMembers();
     } catch (error) {
-      console.error(
-        "Error changing role:",
-        error.response ? error.response.data : error
-      );
+      console.error("Error changing role:", error);
+      setError("You are not allowed to change this role");
+      setOpenSnackbar(true);
     }
   };
 
@@ -292,21 +291,17 @@ export default function UsersAccess() {
                 fullWidth
                 label="Invite Link"
                 value={
-                  DashboardAPIs.generateInviteLinkByDashboardId(dashboardId) +
-                  "/use/" +
-                  inviteLink
+                  `${window.location.origin}/invite/${dashboardId}/${inviteLink}`
                 }
                 margin="normal"
                 variant="outlined"
-                InputProps={{
-                  readOnly: true,
-                }}
+                slotProps={{ input: { readOnly: true } }}
                 helperText="Copy this link and send it to someone to join the dashboard."
               />
             )}
             <List>
               {members.map((member) => (
-                <ListItem key={member.id} divider>
+                <ListItem key={member.userId} divider>
                   <ListItemText primary={member.userEmail || member.userName} />
                   <ListItemSecondaryAction
                     style={{
@@ -331,7 +326,7 @@ export default function UsersAccess() {
                         <MenuItem value="NONE">None</MenuItem>
                         <MenuItem value="VIEWER">Viewer</MenuItem>
                         <MenuItem value="EDITOR">Editor</MenuItem>
-                        <MenuItem value="OWNER">Owner</MenuItem>
+                        <MenuItem value="OWNER" disabled>Owner</MenuItem>
                       </Select>
                     </FormControl>
                     <FormControl
@@ -375,7 +370,7 @@ export default function UsersAccess() {
             >
               <Alert
                 onClose={handleCloseSnackbar}
-                severity="error"
+                severity={error.endsWith("successfully") ? "success" : "error"}
                 sx={{ width: "100%" }}
               >
                 {error}

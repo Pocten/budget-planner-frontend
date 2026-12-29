@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import axios from "axios";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import {
   CircularProgress,
   Button,
@@ -136,7 +136,7 @@ export default function Budgets() {
         }
       );
       setEditingId(null); // Clear editing mode
-      window.location.reload(); // Reload to fetch updated data
+      fetchBudgets();
     } catch (error) {
       console.error("Error updating the financial goal", error);
     }
@@ -203,7 +203,7 @@ export default function Budgets() {
                         type="date"
                         value={editFormData.startDate}
                         onChange={handleInputChange}
-                        InputLabelProps={{ shrink: true }}
+                        slotProps={{ inputLabel: { shrink: true } }}
                         error={!!formErrors.startDate}
                         helperText={formErrors.startDate}
                       />
@@ -213,7 +213,7 @@ export default function Budgets() {
                         type="date"
                         value={editFormData.endDate}
                         onChange={handleInputChange}
-                        InputLabelProps={{ shrink: true }}
+                        slotProps={{ inputLabel: { shrink: true } }}
                         error={!!formErrors.endDate}
                         helperText={formErrors.endDate}
                       />
@@ -296,7 +296,7 @@ export default function Budgets() {
             onChange={handleInputChange}
             margin="normal"
             variant="outlined"
-            InputLabelProps={{ shrink: true }}
+            slotProps={{ inputLabel: { shrink: true } }}
             style={{ flex: 1 }}
           />
           <TextField
@@ -307,7 +307,7 @@ export default function Budgets() {
             onChange={handleInputChange}
             margin="normal"
             variant="outlined"
-            InputLabelProps={{ shrink: true }}
+            slotProps={{ inputLabel: { shrink: true } }}
             style={{ flex: 1 }}
           />
           <Button

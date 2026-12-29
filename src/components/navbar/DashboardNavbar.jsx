@@ -2,8 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import '../../assets/css/nucleo-icons.css';
 import '../../assets/css/nucleo-svg.css';
 import '../../assets/css/soft-ui-dashboard.css?v=1.0.3';
-import { Link } from 'react-router-dom';
-import { useParams } from 'react-router-dom';
+import { Link } from 'react-router';
+import { useParams } from 'react-router';
 import axios from 'axios';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 import { DashboardAPIs } from '../../const/APIs';
@@ -25,10 +25,10 @@ export const DashboardNavbar = () => {
         setIsLoading(true);
         try {
           const response = await axios.get(
-            DashboardAPIs.getUserDashboardById(userId,dashboardId),
+            DashboardAPIs.getAccessibleDashboardsByUserId(userId),
             { headers: { Authorization: `Bearer ${jwtToken}` } }
           );
-          setDashboardTitle(response.data.title);
+          setDashboardTitle(response.data.find(dashboard => String(dashboard.id) === dashboardId)?.title ?? '');
         } catch (error) {
           console.error("Error fetching dashboard records", error);
         } finally {

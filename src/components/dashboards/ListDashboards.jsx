@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { CircularProgress, Button, Container, TextField, Dialog, DialogActions, DialogContent, DialogTitle } from '@mui/material';
 import { DashboardAPIs } from "../../const/APIs";
 import DeleteIcon from '@mui/icons-material/Delete';
 import IconButton from '@mui/material/IconButton';
-import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline'; // Import icon for creating new dashboard
+import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutlined'; // Import icon for creating new dashboard
 import EditIcon from '@mui/icons-material/Edit'; // Import icon for editing dashboard
 import SaveIcon from '@mui/icons-material/Save'; // Import icon for saving dashboard
 
@@ -45,7 +45,10 @@ export default function ListDashboards() {
           });
 
           const ownedDashboards = ownedResponse.data.map(dashboard => ({ ...dashboard, isOwned: true }));
-          const accessibleDashboards = accessibleResponse.data.map(dashboard => ({ ...dashboard, isOwned: false }));
+          const owned = new Set(ownedDashboards.map(dashboard => dashboard.id));
+          const accessibleDashboards = accessibleResponse.data
+              .filter(dashboard => !owned.has(dashboard.id))
+              .map(dashboard => ({ ...dashboard, isOwned: false }));
 
           setDashboards([...ownedDashboards, ...accessibleDashboards]);
         } catch (error) {
@@ -172,6 +175,7 @@ export default function ListDashboards() {
                       position: "relative",
                     }}
                   >
+                    {dashboard.isOwned && (
                     <IconButton
                       onClick={(event) => handleDeleteDashboard(dashboard.id, event)}
                       style={{
@@ -184,6 +188,7 @@ export default function ListDashboards() {
                     >
                       <DeleteIcon />
                     </IconButton>
+                    )}
                     <div className="card-body d-flex flex-column">
                       {editingDashboardId === dashboard.id ? (
                         <>
@@ -224,6 +229,7 @@ export default function ListDashboards() {
                             >
                               Go to Dashboard
                             </Button>
+                            {dashboard.isOwned && (
                             <Button
                               variant="contained"
                               color="secondary"
@@ -232,6 +238,7 @@ export default function ListDashboards() {
                             >
                               Edit
                             </Button>
+                            )}
                           </div>
                         </>
                       )}
