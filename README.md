@@ -15,7 +15,7 @@ npm run dev
 ```
 
 The site opens on http://localhost:3000 and talks to the server on http://localhost:8081/api.
-A server somewhere else: `VITE_API_URL=https://example.com/api npm run build` (on Vercel add `VITE_API_URL` in the project settings).
+A server somewhere else: `VITE_API_URL=https://example.com/api npm run build`.
 
 ## Test
 
