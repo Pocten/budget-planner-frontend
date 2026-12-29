@@ -1,7 +1,7 @@
 import '../../../assets/css/nucleo-icons.css'
 import '../../../assets/css/nucleo-svg.css'
 import '../../../assets/css/soft-ui-dashboard.css?v=1.0.3'
-import {Link} from "react-router-dom";
+import {Link} from "react-router";
 import PageNotFoundImage from '../../../assets/img/404.gif'
 
 export const ErrorPage = () => {

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import axios from "axios";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import {
   CircularProgress,
   Button,
@@ -133,7 +133,7 @@ export default function FinancialGoals() {
       // Check and handle validation for number inputs
       if (name === "targetAmount" || name === "currentAmount") {
         let errors = { ...formErrors };
-        errors[name] = isNaN(value) || parseFloat(value) <= 0;
+        errors[name] = isNaN(value) || parseFloat(value) < (name === "currentAmount" ? 0 : 0.01);
         setFormErrors(errors);
       }
     }
@@ -157,7 +157,7 @@ export default function FinancialGoals() {
         }
       );
       setEditingId(null); // Clear editing mode
-      window.location.reload(); // Reload to fetch updated data
+      fetchFinancialGoals();
     } catch (error) {
       console.error("Error updating the financial goal", error);
     }
@@ -239,7 +239,7 @@ export default function FinancialGoals() {
                         type="date"
                         value={editFormData.deadline}
                         onChange={(e) => handleInputChange(e, "deadline")}
-                        InputLabelProps={{ shrink: true }}
+                        slotProps={{ inputLabel: { shrink: true } }}
                       />
                       <Button onClick={handleSave} color="primary">
                         Save
@@ -360,7 +360,7 @@ export default function FinancialGoals() {
             onChange={handleInputChange}
             margin="normal"
             variant="outlined"
-            InputLabelProps={{ shrink: true }}
+            slotProps={{ inputLabel: { shrink: true } }}
             style={{ flex: 1 }}
           />
           <Button

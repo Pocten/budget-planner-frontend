@@ -1,1 +1,1 @@
-export const BASE_URL = 'https://budget-planner-backend-c5122df5a273.herokuapp.com/api'
+export const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8081/api";

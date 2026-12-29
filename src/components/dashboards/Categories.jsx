@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import {
   CircularProgress,
   Container,
@@ -292,7 +292,7 @@ const [editedCategory, setEditedCategory] = useState({ name: "", description: ""
             name="name"
             value={editedCategory.name}
             onChange={handleEditInputChange}
-            onKeyPress={(e) => {
+            onKeyDown={(e) => {
               if (e.key === "Enter") {
                 handleSaveCategory(category.id);
               }
@@ -305,7 +305,7 @@ const [editedCategory, setEditedCategory] = useState({ name: "", description: ""
             name="description"
             value={editedCategory.description}
             onChange={handleEditInputChange}
-            onKeyPress={(e) => {
+            onKeyDown={(e) => {
               if (e.key === "Enter") {
                 handleSaveCategory(category.id);
               }

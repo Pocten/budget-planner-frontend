@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { BASE_URL } from "../../const/const";
 import { CircularProgress } from "@mui/material";
 import { useState } from "react";
 import axios from "axios";
@@ -14,7 +14,6 @@ import {
 } from "@mui/material";
 
 export default function EditProfile() {
-  const navigate = useNavigate();
   const [errorMessage, setErrorMessage] = useState("");
   const [userDetails, setUserDetails] = useState({
     userName: "",
@@ -44,7 +43,7 @@ export default function EditProfile() {
 
           try {
             const response = await axios.get(
-              `https://budget-planner-backend-c5122df5a273.herokuapp.com/api/v1/users/${fetchedUserId}`,
+              `${BASE_URL}/v1/users/${fetchedUserId}`,
               {
                 headers: {
                   Authorization: `Bearer ${jwtToken}`,
@@ -84,13 +83,13 @@ export default function EditProfile() {
 
     const updatePayload = {
       userEmail: userDetails.userEmail,
-      userPassword: userDetails.userPassword,
+      userPassword: userDetails.userPassword || undefined,
     };
 
     setIsLoading(true);
     try {
       await axios.put(
-        `https://budget-planner-backend-c5122df5a273.herokuapp.com/api/v1/users/${userId}`,
+        `${BASE_URL}/v1/users/${userId}`,
         updatePayload,
         {
           headers: {
@@ -99,7 +98,6 @@ export default function EditProfile() {
         }
       );
       setUpdateSuccess(true);
-      navigate("/profile");
     } catch (error) {
       console.error("Failed to update profile", error);
       setErrorMessage("Failed to update profile.");
@@ -120,7 +118,7 @@ export default function EditProfile() {
 
     try {
       await axios.delete(
-        `https://budget-planner-backend-c5122df5a273.herokuapp.com/api/v1/users/${userId}`,
+        `${BASE_URL}/v1/users/${userId}`,
         {
           headers: {
             Authorization: `Bearer ${jwtToken}`,
@@ -173,7 +171,7 @@ export default function EditProfile() {
                                 <label>Username</label>
                                 <input
                                   onChange={(e) => handleUserDetailsChange(e)}
-                                  value={userDetails.userName}
+                                  value={userDetails.userName || ""}
                                   name={"userName"}
                                   type="text"
                                   className="form-control"
@@ -188,9 +186,9 @@ export default function EditProfile() {
 
                                 <input
                                   onChange={(e) => handleUserDetailsChange(e)}
-                                  value={userDetails.userEmail}
+                                  value={userDetails.userEmail || ""}
                                   name={"userEmail"}
-                                  type="userEmail"
+                                  type="email"
                                   className="form-control"
                                   placeholder="Email"
                                   aria-label="Email"

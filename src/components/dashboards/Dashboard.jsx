@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router";
 import axios from "axios";
-import { Outlet } from "react-router-dom";
+import { Outlet } from "react-router";
 import { DashboardNavbar } from "../navbar/DashboardNavbar";
 import Paper from "@mui/material/Paper";
 import Table from "@mui/material/Table";
@@ -16,6 +16,7 @@ import FormControl from "@mui/material/FormControl";
 import InputLabel from "@mui/material/InputLabel";
 import TextField from "@mui/material/TextField";
 import { DashboardAPIs } from "../../const/APIs";
+import { remainingBudget, today } from "../../const/money";
 import { CircularProgress, Container, Typography, Button } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 
@@ -30,8 +31,8 @@ export default function Dashboard() {
 
   const [newRecord, setNewRecord] = useState({
     amount: "",
-    date: "",
-    category: "",
+    date: today(),
+    categoryId: "",
     type: "",
     description: "",
   });
@@ -137,26 +138,6 @@ export default function Dashboard() {
     fetchBudgets();
   }, [fetchBudgets]);
 
-  const calculateRemainingBudget = (budget) => {
-    const startDate = new Date(budget.startDate);
-    const endDate = new Date(budget.endDate);
-    let totalExpenses = 0;
-    let totalIncome = 0;
-
-    financialRecords.forEach((record) => {
-      const recordDate = new Date(record.date);
-      if (recordDate >= startDate && recordDate <= endDate) {
-        if (record.type === "EXPENSE") {
-          totalExpenses += parseFloat(record.amount);
-        } else if (record.type === "INCOME") {
-          totalIncome += parseFloat(record.amount);
-        }
-      }
-    });
-
-    return budget.totalAmount - totalExpenses + totalIncome;
-  };
-
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setNewRecord((prevState) => ({
@@ -226,8 +207,8 @@ export default function Dashboard() {
 
   const handleSave = async (id) => {
     // Validate the amount before submitting
-    const amountValue = parseFloat(newRecord.amount);
-    if (amountValue <= 0) {
+    const amountValue = parseFloat(editFormData.amount);
+    if (!(amountValue > 0)) {
       console.error("Invalid amount: Amount must be greater than 0.");
       return;
     }
@@ -242,6 +223,7 @@ export default function Dashboard() {
 
     const dataToSubmit = {
       ...editFormData,
+      date: editFormData.date.length === 10 ? `${editFormData.date}T00:00:00` : editFormData.date,
       category: categoryObject ? { id: categoryObject.id } : null,
     };
 
@@ -282,7 +264,7 @@ export default function Dashboard() {
       return;
     }
 
-    let formattedDate = new Date(newRecord.date).toISOString(); // Ensures the date includes time
+    const formattedDate = `${newRecord.date || today()}T00:00:00`; // the server keeps local time without a zone
 
     const dataToSubmit = {
       amount: newRecord.amount,
@@ -303,8 +285,8 @@ export default function Dashboard() {
       setFinancialRecords((prevRecords) => [...prevRecords, response.data]);
       setNewRecord({
         amount: "",
-        date: "",
-        category: "",
+        date: today(),
+        categoryId: "",
         type: "",
         description: "",
       });
@@ -328,8 +310,8 @@ export default function Dashboard() {
       <Container>
         {Array.isArray(budgets) &&
           budgets.map((budget) => {
-            const remainingBudget = calculateRemainingBudget(budget);
-            const budgetStatusColor = remainingBudget >= 0 ? "green" : "red";
+            const remaining = remainingBudget(budget, financialRecords);
+            const budgetStatusColor = remaining >= 0 ? "green" : "red";
             return (
               <Typography component={'div'}
                 key={budget.id}
@@ -342,7 +324,7 @@ export default function Dashboard() {
               >
                 Your budget from:
                 {new Date(budget.startDate).toLocaleDateString()} till  {new Date(budget.endDate).toLocaleDateString()} is $
-                {budget.totalAmount}. You have ${remainingBudget.toFixed(2)} left.
+                {budget.totalAmount}. You have ${remaining.toFixed(2)} left.
               </Typography>
             );
           })}
@@ -435,12 +417,10 @@ export default function Dashboard() {
                       <TextField
                         type="date"
                         name="date"
-                        InputLabelProps={{
-                          shrink: true,
-                        }}
+                        slotProps={{ inputLabel: { shrink: true } }}
                         value={editFormData.date.slice(0, 10)} // assuming editFormData.date is a full ISO string
                         onChange={handleEditInputChange}
-                        onKeyPress={handleKeyPress}
+                        onKeyDown={handleKeyPress}
                         onBlur={handleBlur}
                         style={{ width: "100px" }}
                       />
@@ -460,9 +440,9 @@ export default function Dashboard() {
                         type="number"
                         value={editFormData.amount}
                         onChange={handleEditInputChange}
-                        onKeyPress={handleKeyPress}
+                        onKeyDown={handleKeyPress}
                         onBlur={handleBlur}
-                        inputProps={{ min: "0.01", step: "0.01" }} // Enforces minimum value and step
+                        slotProps={{ htmlInput: { min: "0.01", step: "0.01" } }}
                         style={{
                           color:
                             editFormData.type === "INCOME" ? "green" : "red",
@@ -516,7 +496,7 @@ export default function Dashboard() {
                         name="description"
                         value={editFormData.description}
                         onChange={handleEditInputChange}
-                        onKeyPress={handleKeyPress}
+                        onKeyDown={handleKeyPress}
                         onBlur={handleBlur}
                         style={{
                           width: "100px",
@@ -586,7 +566,7 @@ export default function Dashboard() {
           type="number"
           value={newRecord.amount}
           onChange={handleInputChange}
-          inputProps={{ min: "0.01", step: "0.01" }}
+          slotProps={{ htmlInput: { min: "0.01", step: "0.01" } }}
           style={{ width: "15%", marginRight: "10px" }}
           error={parseFloat(newRecord.amount) <= 0}
           helperText={

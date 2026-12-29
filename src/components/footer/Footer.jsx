@@ -1,7 +1,7 @@
 import '../../assets/css/nucleo-icons.css'
 import '../../assets/css/nucleo-svg.css'
 import '../../assets/css/soft-ui-dashboard.css?v=1.0.3'
-import {Link} from "react-router-dom";
+import {Link} from "react-router";
 
 export const Footer = () => {
     return (
@@ -28,9 +28,7 @@ export const Footer = () => {
             <div className="row">
                 <div className="col-8 mx-auto text-center mt-1">
                     <p className="mb-0 text-secondary">
-                        Copyright © <script>
-                        document.write(new Date().getFullYear())
-                    </script> Budget Planner App
+                        Copyright © {new Date().getFullYear()} Budget Planner App
                     </p>
                 </div>
             </div>

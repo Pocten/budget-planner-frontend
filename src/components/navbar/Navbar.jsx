@@ -1,15 +1,15 @@
 import '../../assets/css/nucleo-icons.css'
 import '../../assets/css/nucleo-svg.css'
 import '../../assets/css/soft-ui-dashboard.css?v=1.0.3'
-import {Link} from "react-router-dom";
-import { useNavigate } from 'react-router-dom';
+import {Link} from "react-router";
+import { useNavigate } from 'react-router';
 import LoginIcon from '@mui/icons-material/Login';
 import LockIcon from '@mui/icons-material/Lock';
 import PersonPinIcon from '@mui/icons-material/PersonPin';
 import WidgetsIcon from '@mui/icons-material/Widgets';
 import PersonIcon from '@mui/icons-material/Person';
 import React, { useState, useEffect, useCallback } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from 'react-router';
 import axios from 'axios';
 import { DashboardAPIs } from '../../const/APIs';
 

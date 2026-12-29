@@ -2,17 +2,17 @@ import "../../../assets/css/nucleo-icons.css";
 import "../../../assets/css/nucleo-svg.css";
 import "../../../assets/css/soft-ui-dashboard.css?v=1.0.3";
 import backgroundImage from "../../../assets/img/curved-images/curved.jpg";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router";
 import * as React from "react";
 import { useState } from "react";
 import { CircularProgress } from "@mui/material";
 import axios from "axios";
 import { UserAPIs } from "../../../const/APIs";
+import { PENDING_INVITE } from "../../../const/session";
 
 export const SignIn = () => {
-  const navigate = useNavigate();
 
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading] = useState(false);
   const [userDetails, setUserDetails] = useState({
     userName: "",
     userPassword: "",
@@ -38,8 +38,9 @@ export const SignIn = () => {
       .then((res) => {
         console.log("Login Success", res);
         sessionStorage.setItem("budgetPlanner-login", JSON.stringify(res.data));
-        navigate("/dashboards");
-        window.location.reload();
+        const invite = sessionStorage.getItem(PENDING_INVITE);
+        sessionStorage.removeItem(PENDING_INVITE);
+        window.location.assign(invite || "/dashboards");
       })
       .catch((err) => {
         setLoginFailed(true);
@@ -65,7 +66,7 @@ export const SignIn = () => {
                       </p>
                     </div>
                     <div className="card-body">
-                      <form>
+                      <form onSubmit={handleRegisterSubmit}>
                         <label>Username</label>
                         <div className="mb-3">
                           <input
@@ -103,8 +104,7 @@ export const SignIn = () => {
                         </div>
                         <div className="text-center">
                           <button
-                            type="button"
-                            onClick={(e) => handleRegisterSubmit(e)}
+                            type="submit"
                             className="btn bg-gradient-info w-100 mt-4 mb-0"
                           >
                             {isLoading ? <CircularProgress /> : <b>Sign in</b>}

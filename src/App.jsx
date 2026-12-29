@@ -5,7 +5,7 @@ import {
   routesBeforeLogin,
 } from "./components/routes/routes";
 import { Footer } from "./components/footer/Footer";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import "./services/authServices";
 
 export const App = () => {
